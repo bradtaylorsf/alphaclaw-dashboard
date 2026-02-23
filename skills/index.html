@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skills — AlphaClaw Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0e17;
+  --bg-card: #111827;
+  --bg-card-hover: #1a2235;
+  --bg-sidebar: #0d1220;
+  --border: #1e293b;
+  --border-active: #3b82f6;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --primary: #3b82f6;
+  --primary-glow: rgba(59, 130, 246, 0.15);
+  --cyan: #06b6d4;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Inter', -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* Layout */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 0;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+.sidebar-brand .wolf { font-size: 1.5rem; }
+.sidebar-brand span {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.sidebar-section {
+  padding: 0.5rem 1.25rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+
+.sidebar-link:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.sidebar-link.active { color: var(--primary); background: var(--primary-glow); border-right: 2px solid var(--primary); }
+.sidebar-link .icon { width: 1.1rem; text-align: center; font-size: 0.9rem; }
+
+/* Main content */
+.main {
+  margin-left: 240px;
+  flex: 1;
+  padding: 2rem 2.5rem;
+  max-width: 1100px;
+}
+
+/* Page header */
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.35rem;
+}
+
+.page-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Search + Filters */
+.toolbar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 0.6rem 0.85rem 0.6rem 2.2rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: var(--sans);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.search-box input:focus { border-color: var(--primary); }
+.search-box::before {
+  content: '🔍';
+  position: absolute;
+  left: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.filter-btn {
+  padding: 0.55rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.filter-btn:hover { border-color: var(--text-dim); color: var(--text); }
+.filter-btn.active { border-color: var(--primary); color: var(--primary); background: var(--primary-glow); }
+
+/* Stats row */
+.stats-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  padding: 1rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  flex: 1;
+}
+
+.stat-card .label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 0.25rem;
+}
+
+.stat-card .value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-family: var(--mono);
+}
+
+.stat-card .value.blue { color: var(--primary); }
+.stat-card .value.cyan { color: var(--cyan); }
+.stat-card .value.green { color: var(--green); }
+.stat-card .value.purple { color: var(--purple); }
+
+/* Skill grid */
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.skill-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.skill-card:hover {
+  border-color: var(--border-active);
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+}
+
+.skill-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.skill-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-family: var(--mono);
+  color: var(--text);
+}
+
+.skill-source {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 99px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.skill-source.builtin { background: rgba(6,182,212,0.12); color: var(--cyan); }
+.skill-source.custom { background: rgba(139,92,246,0.12); color: var(--purple); }
+.skill-source.user { background: rgba(16,185,129,0.12); color: var(--green); }
+
+.skill-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 0.85rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.skill-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.skill-file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+
+.skill-file-link:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-glow);
+}
+
+.skill-file-link .file-icon { font-size: 0.7rem; }
+
+/* Detail Panel (slide-over) */
+.detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.detail-overlay.open { opacity: 1; pointer-events: all; }
+
+.detail-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 560px;
+  max-width: 90vw;
+  background: var(--bg-sidebar);
+  border-left: 1px solid var(--border);
+  z-index: 101;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.detail-panel.open { transform: translateX(0); }
+
+.detail-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.detail-header h2 {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.detail-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 0.25rem;
+  line-height: 1;
+}
+
+.detail-close:hover { color: var(--text); }
+
+.detail-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.detail-meta {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.detail-badge {
+  font-size: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.detail-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 1.5rem;
+}
+
+.detail-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin-bottom: 0.75rem;
+}
+
+.detail-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.detail-file {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+
+.detail-file:hover {
+  border-color: var(--primary);
+  background: var(--primary-glow);
+}
+
+.detail-file-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.detail-file-icon.md { background: rgba(59,130,246,0.15); }
+.detail-file-icon.sh { background: rgba(16,185,129,0.15); }
+.detail-file-icon.js { background: rgba(245,158,11,0.15); }
+.detail-file-icon.py { background: rgba(139,92,246,0.15); }
+.detail-file-icon.json { background: rgba(239,68,68,0.15); }
+.detail-file-icon.txt { background: rgba(148,163,184,0.12); }
+.detail-file-icon.html { background: rgba(6,182,212,0.15); }
+
+.detail-file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-file-name {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.detail-file-path {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-file-arrow {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.detail-file:hover .detail-file-arrow { color: var(--primary); }
+
+/* Deep link hash */
+.detail-file .copy-link {
+  opacity: 0;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0.2rem;
+  transition: opacity 0.15s;
+}
+
+.detail-file:hover .copy-link { opacity: 1; }
+.detail-file .copy-link:hover { color: var(--primary); }
+
+/* File viewer */
+.file-viewer {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.file-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+}
+
+.file-viewer-header .filename {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.file-viewer-header .copy-btn {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+.file-viewer-header .copy-btn:hover { color: var(--text); border-color: var(--text-dim); }
+
+.file-viewer-content {
+  padding: 1rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--text-dim);
+}
+
+.empty-state .emoji { font-size: 2.5rem; margin-bottom: 1rem; }
+.empty-state p { font-size: 0.9rem; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 1.25rem; }
+  .skill-grid { grid-template-columns: 1fr; }
+  .stats-row { flex-wrap: wrap; }
+  .stat-card { min-width: 140px; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--bg-card);
+  border: 1px solid var(--primary);
+  color: var(--text);
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  opacity: 0;
+  transition: all 0.25s;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <nav class="sidebar">
+    <a class="sidebar-brand" href="/">
+      <span class="wolf">🐺</span>
+      <span>AlphaClaw</span>
+    </a>
+    <div class="sidebar-section">Dashboard</div>
+    <a class="sidebar-link" href="/"><span class="icon">📊</span> Overview</a>
+    <a class="sidebar-link active" href="/skills/"><span class="icon">⚡</span> Skills</a>
+    <a class="sidebar-link" href="/integrations/"><span class="icon">🔗</span> Integrations</a>
+    <div class="sidebar-section">Tools</div>
+    <a class="sidebar-link" href="/apps/"><span class="icon">🚀</span> Apps</a>
+    <a class="sidebar-link" href="/sessions/"><span class="icon">💬</span> Sessions</a>
+    <a class="sidebar-link" href="/cron/"><span class="icon">⏰</span> Cron Jobs</a>
+    <div class="sidebar-section">Settings</div>
+    <a class="sidebar-link" href="/config/"><span class="icon">⚙️</span> Config</a>
+    <a class="sidebar-link" href="/memory/"><span class="icon">🧠</span> Memory</a>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <h1>Skills</h1>
+      <p>Installed skill packages with deep links to files, scripts, and documentation.</p>
+    </div>
+
+    <div class="stats-row" id="stats-row"></div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="search" placeholder="Search skills..." autocomplete="off" />
+      </div>
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="builtin">Built-in</button>
+      <button class="filter-btn" data-filter="user">User</button>
+      <button class="filter-btn" data-filter="custom">Custom</button>
+    </div>
+
+    <div class="skill-grid" id="skill-grid"></div>
+    <div class="empty-state" id="empty-state" style="display:none">
+      <div class="emoji">🔍</div>
+      <p>No skills match your search.</p>
+    </div>
+  </main>
+</div>
+
+<!-- Detail Panel -->
+<div class="detail-overlay" id="detail-overlay"></div>
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-header">
+    <h2 id="detail-title"></h2>
+    <button class="detail-close" id="detail-close">&times;</button>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Skill Data ───
+const SKILLS = [
+  // Built-in skills (openclaw core)
+  { id: "github", name: "github", desc: "Interact with GitHub using the gh CLI. Issues, PRs, CI runs, and API queries.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/github", files: ["SKILL.md"] },
+  { id: "healthcheck", name: "healthcheck", desc: "Host security hardening, risk-tolerance config, firewall/SSH audits for OpenClaw deployments.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/healthcheck", files: ["SKILL.md"] },
+  { id: "session-logs", name: "session-logs", desc: "Search and analyze your own session logs using jq.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/session-logs", files: ["SKILL.md"] },
+  { id: "slack", name: "slack", desc: "Control Slack — reactions, pins, messages, channel actions.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/slack", files: ["SKILL.md"] },
+  { id: "weather", name: "weather", desc: "Get current weather and forecasts. No API key required.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/weather", files: ["SKILL.md"] },
+  { id: "skill-creator", name: "skill-creator", desc: "Create or update AgentSkills. Design, structure, and package skills with scripts and assets.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/skill-creator", files: ["SKILL.md", "license.txt", "scripts/"] },
+  { id: "video-frames", name: "video-frames", desc: "Extract frames or short clips from videos using ffmpeg.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/video-frames", files: ["SKILL.md", "scripts/"] },
+  { id: "openai-image-gen", name: "openai-image-gen", desc: "Batch-generate images via OpenAI Images API with random prompt sampler and gallery.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/openai-image-gen", files: ["SKILL.md", "scripts/"] },
+  { id: "openai-whisper-api", name: "openai-whisper-api", desc: "Transcribe audio via OpenAI Audio Transcriptions API (Whisper).", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/openai-whisper-api", files: ["SKILL.md", "scripts/"] },
+  { id: "model-usage", name: "model-usage", desc: "Track and analyze AI model usage, costs, and optimization.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/model-usage", files: ["SKILL.md", "references/", "scripts/"] },
+  { id: "himalaya", name: "himalaya", desc: "Email management via the Himalaya CLI.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/himalaya", files: ["SKILL.md", "references/"] },
+  { id: "tmux", name: "tmux", desc: "Remote-control tmux sessions from the agent.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/tmux", files: ["SKILL.md", "scripts/"] },
+  { id: "canvas", name: "canvas", desc: "Present interactive canvas UIs to the user.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/canvas", files: ["SKILL.md"] },
+  { id: "coding-agent", name: "coding-agent", desc: "Autonomous coding agent for complex programming tasks.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/coding-agent", files: ["SKILL.md"] },
+  { id: "gemini", name: "gemini", desc: "Use Google Gemini models for generation tasks.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/gemini", files: ["SKILL.md"] },
+  { id: "1password", name: "1password", desc: "Interact with 1Password vaults and items.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/1password", files: ["SKILL.md", "references/"] },
+  { id: "discord", name: "discord", desc: "Discord bot actions — messages, reactions, channels.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/discord", files: ["SKILL.md"] },
+  { id: "notion", name: "notion", desc: "Read and write Notion pages and databases.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/notion", files: ["SKILL.md"] },
+  { id: "obsidian", name: "obsidian", desc: "Manage Obsidian vaults — notes, search, links.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/obsidian", files: ["SKILL.md"] },
+  { id: "nano-banana-pro", name: "nano-banana-pro", desc: "Generate or edit images via Gemini 3 Pro Image.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/nano-banana-pro", files: ["SKILL.md", "scripts/"] },
+  { id: "nano-pdf", name: "nano-pdf", desc: "Parse and extract content from PDF documents.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/nano-pdf", files: ["SKILL.md"] },
+  { id: "voice-call", name: "voice-call", desc: "Make and manage phone calls via voice AI.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/voice-call", files: ["SKILL.md"] },
+  { id: "summarize", name: "summarize", desc: "Summarize long text, documents, or conversations.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/summarize", files: ["SKILL.md"] },
+  { id: "trello", name: "trello", desc: "Manage Trello boards, lists, and cards.", source: "builtin", path: "/usr/lib/node_modules/openclaw/skills/trello", files: ["SKILL.md"] },
+
+  // User-installed skills (~/.openclaw/skills)
+  { id: "frontend-design-user", name: "frontend-design", desc: "Create distinctive, production-grade frontend interfaces with high design quality.", source: "user", path: "~/.openclaw/skills/frontend-design", files: ["SKILL.md"] },
+  { id: "nano-banana-pro-user", name: "nano-banana-pro", desc: "Generate or edit images via Gemini 3 Pro Image (user override).", source: "user", path: "~/.openclaw/skills/nano-banana-pro", files: ["SKILL.md", "scripts/"] },
+
+  // Custom workspace skills
+  { id: "create-app", name: "create-app", desc: "Create and deploy static web apps to <app-name>.brad-taylor.alphaclaw.app.", source: "custom", path: "skills/create-app", files: ["SKILL.md"] },
+  { id: "github-activity", name: "github-activity", desc: "Generate comprehensive GitHub repository activity reports using gh CLI.", source: "custom", path: "skills/github-activity", files: ["SKILL.md", "README.md", "EXAMPLES.md", "INTEGRATIONS.md", "gh-activity-report.sh", "gh-recent-repos.sh", "gh-repo-activity.sh", "gh-weekly-digest.sh"] },
+  { id: "google-ads", name: "google-ads", desc: "Google Ads API integration for campaign management.", source: "custom", path: "skills/google-ads", files: ["README.md", "index.js", "rest-api.js", "package.json"] },
+  { id: "kanban", name: "kanban", desc: "Process tasks from the kanban board backlog.", source: "custom", path: "skills/kanban", files: ["SKILL.md"] },
+  { id: "meeting-notes", name: "meeting-notes", desc: "Capture and organize meeting notes and action items.", source: "custom", path: "skills/meeting-notes", files: ["SKILL.md"] },
+  { id: "plex-music", name: "plex-music", desc: "Search and browse music libraries on Plex servers.", source: "custom", path: "skills/plex-music", files: ["SKILL.md", "search-music.py"] },
+  { id: "switch-routing", name: "switch-routing", desc: "Switch Slack message routing to a different instance.", source: "custom", path: "skills/switch-routing", files: ["SKILL.md"] },
+  { id: "video-script-manager", name: "video-script-manager", desc: "Manage video script drafts, reviews, and approvals.", source: "custom", path: "skills/video-script-manager", files: ["SKILL.md"] },
+  { id: "workspace-info", name: "workspace-info", desc: "Quick reference for workspace paths, dashboard URL, and infrastructure.", source: "custom", path: "skills/workspace-info", files: ["SKILL.md"] },
+];
+
+// ─── State ───
+let activeFilter = 'all';
+let searchQuery = '';
+
+// ─── Render ───
+function getFileIcon(filename) {
+  if (filename.endsWith('/')) return '📁';
+  const ext = filename.split('.').pop().toLowerCase();
+  const icons = { md: '📝', sh: '⚙️', js: '🟨', py: '🐍', json: '📋', html: '🌐', txt: '📄' };
+  return icons[ext] || '📄';
+}
+
+function getFileExt(filename) {
+  if (filename.endsWith('/')) return 'dir';
+  return filename.split('.').pop().toLowerCase();
+}
+
+function buildDeepLink(skillId, filename) {
+  return `#skill/${skillId}/${encodeURIComponent(filename)}`;
+}
+
+function buildSkillLink(skillId) {
+  return `#skill/${skillId}`;
+}
+
+function renderStats() {
+  const total = SKILLS.length;
+  const builtin = SKILLS.filter(s => s.source === 'builtin').length;
+  const user = SKILLS.filter(s => s.source === 'user').length;
+  const custom = SKILLS.filter(s => s.source === 'custom').length;
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card"><div class="label">Total Skills</div><div class="value blue">${total}</div></div>
+    <div class="stat-card"><div class="label">Built-in</div><div class="value cyan">${builtin}</div></div>
+    <div class="stat-card"><div class="label">User</div><div class="value green">${user}</div></div>
+    <div class="stat-card"><div class="label">Custom</div><div class="value purple">${custom}</div></div>
+  `;
+}
+
+function renderGrid() {
+  const filtered = SKILLS.filter(s => {
+    if (activeFilter !== 'all' && s.source !== activeFilter) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      return s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  const grid = document.getElementById('skill-grid');
+  const empty = document.getElementById('empty-state');
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  grid.innerHTML = filtered.map(s => `
+    <div class="skill-card" data-skill-id="${s.id}" onclick="openSkill('${s.id}')">
+      <div class="skill-card-header">
+        <span class="skill-name">${s.name}</span>
+        <span class="skill-source ${s.source}">${s.source}</span>
+      </div>
+      <div class="skill-desc">${s.desc}</div>
+      <div class="skill-files">
+        ${s.files.map(f => `
+          <a class="skill-file-link" href="${buildDeepLink(s.id, f)}" onclick="event.stopPropagation(); openSkillFile('${s.id}', '${f}')">
+            <span class="file-icon">${getFileIcon(f)}</span>${f}
+          </a>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── Detail Panel ───
+function openSkill(skillId) {
+  const skill = SKILLS.find(s => s.id === skillId);
+  if (!skill) return;
+
+  history.replaceState(null, '', buildSkillLink(skillId));
+
+  document.getElementById('detail-title').textContent = skill.name;
+
+  const body = document.getElementById('detail-body');
+  body.innerHTML = `
+    <div class="detail-meta">
+      <span class="detail-badge"><span class="skill-source ${skill.source}" style="border:none;padding:0">${skill.source}</span></span>
+      <span class="detail-badge">${skill.files.length} file${skill.files.length > 1 ? 's' : ''}</span>
+      <span class="detail-badge" style="font-family:var(--mono)">${skill.path}</span>
+    </div>
+    <div class="detail-desc">${skill.desc}</div>
+
+    <div class="detail-section-title">Files & Deep Links</div>
+    <div class="detail-file-list">
+      ${skill.files.map(f => `
+        <a class="detail-file" href="${buildDeepLink(skillId, f)}" onclick="event.preventDefault(); openSkillFile('${skillId}', '${f}')">
+          <div class="detail-file-icon ${getFileExt(f)}">${getFileIcon(f)}</div>
+          <div class="detail-file-info">
+            <div class="detail-file-name">${f}</div>
+            <div class="detail-file-path">${skill.path}/${f}</div>
+          </div>
+          <span class="copy-link" title="Copy deep link" onclick="event.preventDefault(); event.stopPropagation(); copyDeepLink('${skillId}', '${f}')">🔗</span>
+          <span class="detail-file-arrow">→</span>
+        </a>
+      `).join('')}
+    </div>
+    <div id="file-viewer-container"></div>
+  `;
+
+  document.getElementById('detail-overlay').classList.add('open');
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('open');
+  document.getElementById('detail-panel').classList.remove('open');
+  history.replaceState(null, '', window.location.pathname);
+}
+
+function openSkillFile(skillId, filename) {
+  const skill = SKILLS.find(s => s.id === skillId);
+  if (!skill) return;
+
+  history.replaceState(null, '', buildDeepLink(skillId, filename));
+
+  // Make sure panel is open
+  if (!document.getElementById('detail-panel').classList.contains('open')) {
+    openSkill(skillId);
+  }
+
+  const fullPath = `${skill.path}/${filename}`;
+  const container = document.getElementById('file-viewer-container');
+
+  if (filename.endsWith('/')) {
+    container.innerHTML = `
+      <div class="file-viewer">
+        <div class="file-viewer-header">
+          <span class="filename">📁 ${filename}</span>
+        </div>
+        <div class="file-viewer-content">Directory: ${fullPath}\n\nUse the agent to explore this directory's contents.</div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="file-viewer">
+      <div class="file-viewer-header">
+        <span class="filename">${filename}</span>
+        <button class="copy-btn" onclick="copyPath('${fullPath}')">📋 Copy Path</button>
+      </div>
+      <div class="file-viewer-content" style="color:var(--text-dim)">Loading file preview…</div>
+    </div>
+  `;
+
+  // Simulate loading (in a real dashboard, this would fetch via API)
+  setTimeout(() => {
+    const viewer = container.querySelector('.file-viewer-content');
+    viewer.innerHTML = `<span style="color:var(--text-dim)">📂 ${fullPath}</span>\n\n<span style="color:var(--cyan)">To view this file, ask Alpha:</span>\n<span style="color:var(--text)">  "Show me ${filename} from the ${skill.name} skill"</span>\n\n<span style="color:var(--cyan)">Or copy the path and open in your editor:</span>\n<span style="color:var(--text)">  ${fullPath}</span>\n\n<span style="color:var(--cyan)">Deep link (shareable):</span>\n<span style="color:var(--primary)">${window.location.origin}/skills/${buildDeepLink(skillId, filename)}</span>`;
+  }, 200);
+}
+
+// ─── Copy helpers ───
+function copyDeepLink(skillId, filename) {
+  const url = `${window.location.origin}/skills/${buildDeepLink(skillId, filename)}`;
+  navigator.clipboard.writeText(url).then(() => showToast('Deep link copied!'));
+}
+
+function copyPath(path) {
+  navigator.clipboard.writeText(path).then(() => showToast('Path copied!'));
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ─── Events ───
+document.getElementById('search').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderGrid();
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    renderGrid();
+  });
+});
+
+document.getElementById('detail-overlay').addEventListener('click', closeDetail);
+document.getElementById('detail-close').addEventListener('click', closeDetail);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+// ─── Hash Routing (Deep Links) ───
+function handleHash() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#skill/')) return;
+
+  const parts = hash.slice(7).split('/');
+  const skillId = parts[0];
+  const filename = parts[1] ? decodeURIComponent(parts[1]) : null;
+
+  if (skillId) {
+    openSkill(skillId);
+    if (filename) {
+      setTimeout(() => openSkillFile(skillId, filename), 100);
+    }
+  }
+}
+
+// ─── Init ───
+renderStats();
+renderGrid();
+handleHash();
+window.addEventListener('hashchange', handleHash);
+</script>
+
+</body>
+</html>
